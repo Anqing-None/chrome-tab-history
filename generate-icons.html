@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>生成图标</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .icon-container { margin: 20px 0; }
+        canvas { border: 1px solid #ccc; margin: 10px; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Chrome扩展图标生成器</h1>
+    <p>点击按钮生成不同尺寸的PNG图标</p>
+    
+    <div class="icon-container">
+        <h3>16x16 图标</h3>
+        <canvas id="canvas16" width="16" height="16"></canvas>
+        <button onclick="generateIcon(16)">生成16x16</button>
+        <button onclick="downloadIcon(16)">下载16x16</button>
+    </div>
+    
+    <div class="icon-container">
+        <h3>48x48 图标</h3>
+        <canvas id="canvas48" width="48" height="48"></canvas>
+        <button onclick="generateIcon(48)">生成48x48</button>
+        <button onclick="downloadIcon(48)">下载48x48</button>
+    </div>
+    
+    <div class="icon-container">
+        <h3>128x128 图标</h3>
+        <canvas id="canvas128" width="128" height="128"></canvas>
+        <button onclick="generateIcon(128)">生成128x128</button>
+        <button onclick="downloadIcon(128)">下载128x128</button>
+    </div>
+
+    <script>
+        function generateIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const ctx = canvas.getContext('2d');
+            
+            // 清空画布
+            ctx.clearRect(0, 0, size, size);
+            
+            // 绘制背景
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#007bff');
+            gradient.addColorStop(1, '#0056b3');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.125);
+            ctx.fill();
+            
+            // 绘制标签页图标
+            const tabWidth = size * 0.5;
+            const tabHeight = size * 0.25;
+            const tabX = size * 0.25;
+            const tabY = size * 0.3;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(tabX, tabY, tabWidth, tabHeight);
+            ctx.fillRect(tabX, tabY + tabHeight * 1.2, tabWidth, tabHeight);
+            ctx.fillRect(tabX, tabY + tabHeight * 2.4, tabWidth * 0.75, tabHeight);
+            
+            // 绘制星星图标
+            const starSize = size * 0.15;
+            const starX = size * 0.7;
+            const starY = size * 0.5;
+            
+            ctx.fillStyle = '#ffc107';
+            ctx.beginPath();
+            ctx.arc(starX, starY, starSize, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // 绘制星星内部
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.moveTo(starX, starY - starSize * 0.6);
+            ctx.lineTo(starX + starSize * 0.2, starY - starSize * 0.2);
+            ctx.lineTo(starX + starSize * 0.6, starY);
+            ctx.lineTo(starX + starSize * 0.2, starY + starSize * 0.2);
+            ctx.lineTo(starX, starY + starSize * 0.6);
+            ctx.lineTo(starX - starSize * 0.2, starY + starSize * 0.2);
+            ctx.lineTo(starX - starSize * 0.6, starY);
+            ctx.lineTo(starX - starSize * 0.2, starY - starSize * 0.2);
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `icon${size}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // 页面加载时生成所有图标
+        window.onload = function() {
+            generateIcon(16);
+            generateIcon(48);
+            generateIcon(128);
+        };
+        
+        // 添加roundRect方法的polyfill
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.lineTo(x + width - radius, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius);
+                this.lineTo(x + width, y + height - radius);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                this.lineTo(x + radius, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+            };
+        }
+    </script>
+</body>
+</html> 
